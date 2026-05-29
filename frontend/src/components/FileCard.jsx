@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import api from "../services/api";
+import api, { API_ORIGIN } from "../services/api";
 import "./FileCard.css";
 
 const PAGE_SIZE = 5;
@@ -61,7 +61,7 @@ function FileCard({ refreshTrigger }) {
 
   const handleDownload = (id, fileName) => {
     const link = document.createElement("a");
-    link.href = `http://localhost:5000/api/documents/${id}/download`;
+    link.href = `${API_ORIGIN}/api/documents/${id}/download`;
     link.download = fileName;
     link.click();
   };

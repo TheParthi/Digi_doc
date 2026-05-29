@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { NavLink } from "react-router-dom";
-import api from "../services/api";
+import api, { API_ORIGIN } from "../services/api";
 import NotificationBell from "../components/NotificationBell";
 import Toast from "../components/Toast";
 import socket from "../services/socket";
@@ -83,7 +83,7 @@ function DocumentsPage() {
 
   const handleDownload = (id, fileName) => {
     const link = document.createElement("a");
-    link.href = `http://localhost:5000/api/documents/${id}/download`;
+    link.href = `${API_ORIGIN}/api/documents/${id}/download`;
     link.download = fileName;
     link.click();
   };
