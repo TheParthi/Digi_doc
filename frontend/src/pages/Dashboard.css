@@ -66,6 +66,21 @@
   font-weight: 600;
 }
 
+.nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  background: var(--blue-primary);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 0 5px;
+  margin-left: 5px;
+}
+
 .dashboard-header__actions {
   display: flex;
   align-items: center;

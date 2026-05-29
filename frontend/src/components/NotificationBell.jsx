@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import api from "../services/api";
 import socket from "../services/socket";
 import NotificationPanel from "./NotificationPanel";
@@ -8,24 +8,16 @@ function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
   const [open, setOpen] = useState(false);
 
-  const fetchNotifications = useCallback(async () => {
-    try {
-      const res = await api.get("/notifications");
-      setNotifications(res.data);
-    } catch (err) {
-      console.error("Failed to fetch notifications:", err);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchNotifications();
-
-    socket.on("notification", (newNotif) => {
+    api.get("/notifications")
+      .then((res) => setNotifications(res.data))
+      .catch((err) => console.error("Failed to fetch notifications:", err));
+    const handleNotification = (newNotif) => {
       setNotifications((prev) => [newNotif, ...prev]);
-    });
-
-    return () => socket.off("notification");
-  }, [fetchNotifications]);
+    };
+    socket.on("notification", handleNotification);
+    return () => socket.off("notification", handleNotification);
+  }, []);
 
   const markRead = async (id) => {
     try {

@@ -17,8 +17,29 @@ const Document = {
   },
 
   async findById(id) {
-    const [rows] = await pool.execute("SELECT * FROM documents WHERE id = ?", [id]);
+    const [rows] = await pool.execute(
+      "SELECT * FROM documents WHERE id = ?", [id]
+    );
     return rows[0];
+  },
+
+  async findByPath(file_path) {
+    const [rows] = await pool.execute(
+      "SELECT * FROM documents WHERE file_path = ?", [file_path]
+    );
+    return rows[0];
+  },
+
+  async deleteById(id) {
+    await pool.execute("DELETE FROM documents WHERE id = ?", [id]);
+  },
+
+  async updateById(id, { file_name, file_size, file_type, file_path }) {
+    await pool.execute(
+      "UPDATE documents SET file_name=?, file_size=?, file_type=?, file_path=?, upload_date=NOW() WHERE id=?",
+      [file_name, file_size, file_type, file_path, id]
+    );
+    return this.findById(id);
   },
 };
 

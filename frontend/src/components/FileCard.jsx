@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 import "./FileCard.css";
 
+const PAGE_SIZE = 5;
+
 const formatSize = (bytes) => {
-  if (!bytes) return "—";
+  if (!bytes) return "-";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
 const formatDate = (dateStr) => {
-  if (!dateStr) return "—";
+  if (!dateStr) return "-";
   return new Date(dateStr).toLocaleString("en-US", {
     month: "short", day: "numeric", year: "numeric",
     hour: "2-digit", minute: "2-digit",
@@ -21,21 +23,41 @@ function FileCard({ refreshTrigger }) {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get("/documents");
       setDocuments(res.data);
+      setPage(1);
       setError("");
     } catch {
       setError("Failed to load documents.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchDocuments(); }, [refreshTrigger]);
+  useEffect(() => {
+    let cancelled = false;
+    api.get("/documents")
+      .then((res) => {
+        if (cancelled) return;
+        setDocuments(res.data);
+        setPage(1);
+        setError("");
+      })
+      .catch(() => {
+        if (!cancelled) setError("Failed to load documents.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshTrigger]);
 
   const handleDownload = (id, fileName) => {
     const link = document.createElement("a");
@@ -46,6 +68,13 @@ function FileCard({ refreshTrigger }) {
 
   const statusLabel = (s) =>
     ({ pending: "Pending", uploading: "Uploading", complete: "Complete", failed: "Failed" }[s] || s);
+
+  const totalPages = Math.max(1, Math.ceil(documents.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const visibleDocuments = documents.slice(startIndex, startIndex + PAGE_SIZE);
+  const firstVisible = documents.length === 0 ? 0 : startIndex + 1;
+  const lastVisible = Math.min(startIndex + PAGE_SIZE, documents.length);
 
   return (
     <div className="doc-table-card">
@@ -78,11 +107,11 @@ function FileCard({ refreshTrigger }) {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={5} className="doc-table__empty">Loading documents…</td></tr>
+              <tr><td colSpan={5} className="doc-table__empty">Loading documents...</td></tr>
             ) : documents.length === 0 ? (
               <tr><td colSpan={5} className="doc-table__empty">No documents uploaded yet.</td></tr>
             ) : (
-              documents.map((doc) => (
+              visibleDocuments.map((doc) => (
                 <tr key={doc.id}>
                   <td>
                     <div className="doc-name-cell">
@@ -120,6 +149,33 @@ function FileCard({ refreshTrigger }) {
           </tbody>
         </table>
       </div>
+
+      {!loading && documents.length > PAGE_SIZE && (
+        <div className="doc-pagination">
+          <span className="doc-pagination__summary">
+            Showing {firstVisible}-{lastVisible} of {documents.length}
+          </span>
+          <div className="doc-pagination__controls">
+            <button
+              className="doc-page-btn"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+            >
+              Prev
+            </button>
+            <span className="doc-pagination__page">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              className="doc-page-btn"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

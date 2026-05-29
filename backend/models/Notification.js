@@ -6,7 +6,9 @@ const Notification = {
       "INSERT INTO notifications (message, type) VALUES (?, ?)",
       [message, type]
     );
-    const [rows] = await pool.execute("SELECT * FROM notifications WHERE id = ?", [result.insertId]);
+    const [rows] = await pool.execute(
+      "SELECT * FROM notifications WHERE id = ?", [result.insertId]
+    );
     return rows[0];
   },
 
@@ -18,7 +20,9 @@ const Notification = {
   },
 
   async markRead(id) {
-    await pool.execute("UPDATE notifications SET is_read = 1 WHERE id = ?", [id]);
+    await pool.execute(
+      "UPDATE notifications SET is_read = 1 WHERE id = ?", [id]
+    );
   },
 
   async markAllRead() {
