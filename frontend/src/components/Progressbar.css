@@ -1,0 +1,17 @@
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--gray-200);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.bar--uploading { background: var(--blue-primary); }
+.bar--complete  { background: var(--green); }
+.bar--failed    { background: var(--red); }
